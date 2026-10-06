@@ -1,72 +1,72 @@
 <template>
-	<div class="flex min-h-screen flex-col bg-gray-50">
+	<div class="flex min-h-screen flex-col bg-paper font-body text-ink">
 		<header
-			class="flex items-center justify-between border-b bg-white px-4 py-3"
+			v-if="!focusMode"
+			class="flex items-center justify-between border-b border-line bg-paper px-6 py-3"
 			style="padding-top: max(0.75rem, env(safe-area-inset-top))"
 		>
-			<div class="flex items-center gap-2">
-				<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">
-					S
-				</div>
-				<h1 class="text-base font-semibold text-gray-900">Site Procure</h1>
-			</div>
+			<h1 class="font-mono text-xs uppercase tracking-[0.14em] text-muted">Site Procure</h1>
 			<div ref="menuRoot" class="relative">
 				<button
 					type="button"
-					class="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200 text-xs font-medium text-gray-600 hover:ring-2 hover:ring-gray-300"
+					class="-mr-1 flex h-11 w-11 items-center justify-center rounded-full font-mono text-xs text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+					aria-label="Account menu"
 					@click="menuOpen = !menuOpen"
 				>
-					{{ initials }}
+					<span class="flex h-8 w-8 items-center justify-center rounded-full border border-line-strong">{{ initials }}</span>
 				</button>
 
 				<div
 					v-if="menuOpen"
-					class="absolute right-0 z-20 mt-2 w-52 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg"
+					class="absolute right-0 z-20 mt-1 w-56 overflow-hidden rounded-lg border border-line-strong bg-paper shadow-lg"
 				>
-					<div class="border-b px-3.5 py-2.5">
-						<p class="truncate text-sm font-medium text-gray-900">{{ session.user }}</p>
+					<div class="border-b border-line px-4 py-3">
+						<p class="truncate text-sm text-ink">{{ session.user }}</p>
 					</div>
-					<a
-						href="/app"
-						class="flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
-					>
-						<Icon name="desktop" class="h-4 w-4 text-gray-400" />
+					<a href="/app" class="flex min-h-11 items-center gap-3 px-4 text-[15px] text-ink hover:bg-soft">
+						<Icon name="desktop" class="h-4 w-4 text-muted" />
 						Switch to Desk
 					</a>
 					<button
 						type="button"
-						class="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50"
+						class="flex min-h-11 w-full items-center gap-3 px-4 text-left text-[15px] text-ink hover:bg-soft"
 						@click="logout"
 					>
-						<Icon name="logout" class="h-4 w-4 text-gray-400" />
+						<Icon name="logout" class="h-4 w-4 text-muted" />
 						Log out
 					</button>
 				</div>
 			</div>
 		</header>
 
-		<main class="flex-1 overflow-y-auto pb-24">
-			<router-view />
+		<div
+			v-if="offline"
+			role="status"
+			class="flex items-center gap-2.5 bg-soft px-6 py-3 text-[15px] text-ink"
+		>
+			<Icon name="alert-triangle" class="h-[18px] w-[18px] flex-shrink-0" />
+			You are offline. Changes will not save until you are back online.
+		</div>
+
+		<main class="flex-1 overflow-y-auto" :class="focusMode ? '' : 'pb-24'">
+			<div class="mx-auto w-full max-w-md">
+				<router-view />
+			</div>
 		</main>
 
 		<nav
-			class="fixed inset-x-0 bottom-0 flex border-t bg-white/95 backdrop-blur"
+			v-if="!focusMode"
+			class="fixed inset-x-0 bottom-0 flex justify-around border-t border-line bg-paper px-2"
 			style="padding-bottom: env(safe-area-inset-bottom)"
 		>
 			<router-link
 				v-for="tab in tabs"
 				:key="tab.to"
 				:to="lastPath[tab.key]"
-				class="flex flex-1 flex-col items-center gap-1 py-2.5 text-xs transition-colors"
-				:class="isActive(tab.match) ? 'text-indigo-600' : 'text-gray-400'"
+				class="flex min-h-14 items-center border-b-2 px-2.5 text-[15px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+				:class="isActive(tab.match) ? 'border-accent font-semibold text-ink' : 'border-transparent text-muted'"
 			>
-				<span
-					class="flex h-8 w-10 items-center justify-center rounded-full transition-colors"
-					:class="isActive(tab.match) ? 'bg-indigo-50' : ''"
-				>
-					<Icon :name="tab.icon" class="h-5 w-5" />
-				</span>
-				<span :class="isActive(tab.match) ? 'font-medium' : ''">{{ tab.label }}</span>
+				{{ tab.label }}
 			</router-link>
 		</nav>
 
@@ -84,6 +84,18 @@ import { useSessionStore } from './stores/session'
 
 const session = useSessionStore()
 onMounted(() => session.fetch())
+
+const offline = ref(typeof navigator !== 'undefined' ? !navigator.onLine : false)
+const setOnline = () => (offline.value = false)
+const setOffline = () => (offline.value = true)
+onMounted(() => {
+	window.addEventListener('online', setOnline)
+	window.addEventListener('offline', setOffline)
+})
+onUnmounted(() => {
+	window.removeEventListener('online', setOnline)
+	window.removeEventListener('offline', setOffline)
+})
 
 const menuOpen = ref(false)
 const menuRoot = ref(null)
@@ -113,6 +125,7 @@ async function logout() {
 }
 
 const route = useRoute()
+const focusMode = computed(() => !!route.meta.focus)
 const tabs = computed(() => {
 	const base = [
 		{ key: 'requests', label: 'Requests', to: '/material-requests', match: '/material-requests', icon: 'clipboard-list' },

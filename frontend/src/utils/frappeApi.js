@@ -63,8 +63,10 @@ function extractServerMessage(data) {
 export async function uploadFile(file, doctype, docname) {
 	const formData = new FormData()
 	formData.append('file', file)
-	formData.append('doctype', doctype)
-	formData.append('docname', docname)
+	if (doctype && docname) {
+		formData.append('doctype', doctype)
+		formData.append('docname', docname)
+	}
 	formData.append('is_private', '1')
 
 	const headers = { 'X-Frappe-Site-Name': window.location.hostname }

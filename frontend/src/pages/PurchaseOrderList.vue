@@ -1,5 +1,5 @@
 <template>
-	<div class="p-4">
+	<div class="px-6 pb-6 pt-6">
 		<PageHeader title="Receive Goods">
 			<template #action>
 				<router-link to="/purchase-receipts" class="text-sm font-medium text-indigo-600">
@@ -16,16 +16,17 @@
 			subtitle="Purchase Orders awaiting delivery will show up here"
 		/>
 
-		<div v-else class="space-y-2">
+		<div v-else class="border-t border-line">
 			<router-link
 				v-for="po in orders"
 				:key="po.name"
 				:to="`/purchase-receipts/new/${po.name}`"
-				class="block rounded-lg border border-gray-200 bg-white p-3.5 transition-colors active:bg-gray-50"
+				class="block border-b border-line py-3.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
 			>
 				<div class="flex items-center justify-between gap-2">
-					<span class="font-medium text-gray-900">{{ po.name }}</span>
-					<span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700">
+					<span class="font-medium text-ink">{{ po.name }}</span>
+					<span class="inline-flex items-center gap-2 whitespace-nowrap text-sm text-ink">
+						<span class="h-2.5 w-2.5 rounded-full bg-[#e0a800]" aria-hidden="true" />
 						{{ Math.round(po.per_received) }}% received
 					</span>
 				</div>

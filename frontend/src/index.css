@@ -1,3 +1,40 @@
+@import '@fontsource-variable/bricolage-grotesque/index.css';
+@import '@fontsource-variable/instrument-sans/index.css';
+@import '@fontsource/jetbrains-mono/500.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Design tokens for the redesigned screens (see Tailwind colors: paper, ink,
+   muted, line, line-strong, selected, accent, accent-ink, on-accent, danger).
+   Light is the default because the app is used outdoors in daylight. */
+:root {
+	--bg: #fbfaf7;
+	--ink: #16181a;
+	--muted: #585c58;
+	--line: #e3e1da;
+	--line-strong: #b9b8b0;
+	--selected: #fff3c4;
+	--accent: #f5c518;
+	--accent-ink: #7a5c00;
+	--on-accent: #16181a;
+	--danger: #b3261e;
+	--danger-soft: #fce9e7;
+	--danger-ink: #7a1b15;
+	--soft: #efede6;
+}
+
+.dark {
+	--bg: #14171a;
+	--ink: #f3f1eb;
+	--muted: #a3a59f;
+	--line: #2a2e32;
+	--line-strong: #464b50;
+	--selected: #23272b;
+	--accent-ink: #f5c518;
+	--danger: #f2877f;
+	--danger-soft: #3a1f1d;
+	--danger-ink: #f6b8b2;
+	--soft: #23272b;
+}

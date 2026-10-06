@@ -1,5 +1,5 @@
 <template>
-	<div class="p-4">
+	<div class="px-6 pb-6 pt-6">
 		<PageHeader title="Material Issue">
 			<template #action>
 				<AppButton size="sm" @click="router.push('/material-issues/new')">
@@ -19,15 +19,15 @@
 			<AppButton size="sm" @click="router.push('/material-issues/new')">Issue Material</AppButton>
 		</EmptyState>
 
-		<div v-else class="space-y-2">
+		<div v-else class="border-t border-line">
 			<router-link
 				v-for="se in entries"
 				:key="se.name"
 				:to="`/material-issues/${se.name}`"
-				class="block rounded-lg border border-gray-200 bg-white p-3.5 transition-colors active:bg-gray-50"
+				class="block border-b border-line py-3.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
 			>
 				<div class="flex items-center justify-between gap-2">
-					<span class="font-medium text-gray-900">{{ se.name }}</span>
+					<span class="font-medium text-ink">{{ se.name }}</span>
 					<StatusBadge status="Submitted" />
 				</div>
 				<p class="mt-1 text-xs text-gray-400">{{ se.posting_date }}</p>

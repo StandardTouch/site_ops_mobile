@@ -1,12 +1,12 @@
 <template>
-	<div class="p-4">
+	<div class="px-6 pb-6 pt-6">
 		<PageHeader title="Material Issue" back="/material-issues" />
 
 		<LoadingSpinner v-if="loading" />
 
 		<div v-else-if="doc">
 			<div class="mb-3 flex items-center justify-between">
-				<h3 class="text-base font-semibold text-gray-900">{{ doc.name }}</h3>
+				<h3 class="text-base font-semibold text-ink">{{ doc.name }}</h3>
 				<StatusBadge status="Submitted" />
 			</div>
 			<p class="mb-1 text-xs text-gray-400">{{ doc.posting_date }} · {{ doc.company }}</p>
@@ -16,13 +16,10 @@
 			<div v-else class="mb-4"></div>
 
 			<div class="space-y-2">
-				<div v-for="row in doc.items" :key="row.name" class="rounded-lg border border-gray-200 bg-white p-3.5">
+				<div v-for="row in doc.items" :key="row.name" class="border-b border-line py-3.5">
 					<div class="flex items-center gap-2">
-						<div class="flex h-8 w-8 items-center justify-center rounded-md bg-indigo-50 text-indigo-500">
-							<Icon name="cube" class="h-4 w-4" />
-						</div>
 						<div>
-							<p class="text-sm font-medium text-gray-900">{{ row.item_code }}</p>
+							<p class="text-sm font-medium text-ink">{{ row.item_code }}</p>
 							<p class="text-xs text-gray-400">{{ row.item_name }}</p>
 						</div>
 					</div>

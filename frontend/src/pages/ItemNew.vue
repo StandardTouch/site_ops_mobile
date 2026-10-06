@@ -1,5 +1,5 @@
 <template>
-	<div class="p-4">
+	<div class="px-6 pb-6 pt-6">
 		<PageHeader title="New Item" back="/items" />
 
 		<div class="space-y-3">

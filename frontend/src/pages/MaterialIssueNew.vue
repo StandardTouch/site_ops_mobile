@@ -19,14 +19,14 @@
 		/>
 
 		<div class="mt-5 space-y-3">
-			<div v-for="(row, idx) in rows" :key="idx" class="rounded-lg border border-gray-200 bg-white p-3.5">
+			<div v-for="(row, idx) in rows" :key="idx" class="border-b border-line py-3.5">
 				<div class="mb-2 flex items-center justify-between gap-2">
 					<div v-if="row.item_code" class="flex min-w-0 items-center gap-2">
 						<div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md bg-indigo-50 text-indigo-500">
 							<Icon name="cube" class="h-4 w-4" />
 						</div>
 						<div class="min-w-0">
-							<p class="truncate text-sm font-medium text-gray-900">{{ row.item_code }}</p>
+							<p class="truncate text-sm font-medium text-ink">{{ row.item_code }}</p>
 							<p class="truncate text-xs text-gray-400">{{ row.item_name }}</p>
 						</div>
 					</div>

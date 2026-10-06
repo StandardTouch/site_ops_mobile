@@ -1,5 +1,5 @@
 <template>
-	<div class="p-4">
+	<div class="px-6 pb-6 pt-6">
 		<PageHeader title="Items">
 			<template #action>
 				<AppButton size="sm" @click="router.push('/items/new')">
@@ -23,14 +23,11 @@
 		<LoadingSpinner v-if="loading" />
 		<EmptyState v-else-if="!items.length" icon="cube" title="No items found" />
 
-		<div v-else class="space-y-2">
-			<div v-for="item in items" :key="item.item_code" class="rounded-lg border border-gray-200 bg-white p-3.5">
+		<div v-else class="border-t border-line">
+			<div v-for="item in items" :key="item.item_code" class="border-b border-line py-3.5">
 				<div class="flex items-center gap-2">
-					<div class="flex h-8 w-8 items-center justify-center rounded-md bg-indigo-50 text-indigo-500">
-						<Icon name="cube" class="h-4 w-4" />
-					</div>
 					<div>
-						<p class="text-sm font-medium text-gray-900">{{ item.item_code }}</p>
+						<p class="text-sm font-medium text-ink">{{ item.item_code }}</p>
 						<p class="text-xs text-gray-400">{{ item.item_name }} · {{ item.item_group }}</p>
 					</div>
 				</div>

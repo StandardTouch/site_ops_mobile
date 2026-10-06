@@ -31,8 +31,8 @@ export default defineConfig({
 				start_url: '/site_ops_mobile',
 				scope: '/site_ops_mobile',
 				display: 'standalone',
-				theme_color: '#4f46e5',
-				background_color: '#ffffff',
+				theme_color: '#f5c518',
+				background_color: '#fbfaf7',
 				icons: [
 					{
 						src: '/assets/site_ops_mobile/manifest/icon-192.png',
@@ -45,7 +45,7 @@ export default defineConfig({
 						type: 'image/png',
 					},
 					{
-						src: '/assets/site_ops_mobile/manifest/icon-512.png',
+						src: '/assets/site_ops_mobile/manifest/icon-maskable-512.png',
 						sizes: '512x512',
 						type: 'image/png',
 						purpose: 'maskable',

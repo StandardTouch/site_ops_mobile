@@ -6,7 +6,7 @@
 
 		<template v-else-if="doc.name">
 			<div class="mb-4 flex items-center justify-between">
-				<h3 class="text-base font-semibold text-gray-900">{{ doc.name }}</h3>
+				<h3 class="text-base font-semibold text-ink">{{ doc.name }}</h3>
 				<StatusBadge :status="doc.workflow_state" />
 			</div>
 
@@ -17,7 +17,7 @@
 			<p class="mb-4 text-sm text-gray-700">{{ projectCostCenter }}</p>
 
 			<div class="mt-5 space-y-3">
-				<div v-for="(row, idx) in rows" :key="idx" class="rounded-lg border border-gray-200 bg-white p-3.5">
+				<div v-for="(row, idx) in rows" :key="idx" class="border-b border-line py-3.5">
 					<div class="mb-2 flex items-center justify-between gap-2">
 						<label class="text-xs font-medium text-gray-600">Work item</label>
 						<button

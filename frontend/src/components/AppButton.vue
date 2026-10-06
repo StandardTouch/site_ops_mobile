@@ -2,7 +2,7 @@
 	<button
 		:type="type"
 		:disabled="disabled || loading"
-		class="inline-flex items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+		class="inline-flex items-center justify-center gap-2 rounded-lg font-body font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-50"
 		:class="[sizeClasses, variantClasses]"
 	>
 		<svg
@@ -12,9 +12,9 @@
 			fill="none"
 			stroke="currentColor"
 			stroke-width="2.5"
+			stroke-linecap="round"
 		>
-			<circle class="opacity-25" cx="12" cy="12" r="10" />
-			<path class="opacity-90" d="M22 12a10 10 0 0 0-10-10" />
+			<path d="M12 3a9 9 0 1 0 9 9" />
 		</svg>
 		<slot />
 	</button>
@@ -34,19 +34,19 @@ const props = defineProps({
 
 const sizeClasses = computed(() => {
 	const sizes = {
-		sm: 'px-2.5 py-1.5 text-xs',
-		md: 'px-4 py-2.5',
-		lg: 'px-5 py-3 text-base',
+		sm: 'min-h-11 px-4 text-[15px]',
+		md: 'h-12 px-5 text-base',
+		lg: 'h-14 px-5 text-[17px]',
 	}
 	return [sizes[props.size], props.block ? 'w-full' : '']
 })
 
 const variantClasses = computed(() => {
 	const variants = {
-		primary: 'bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800',
-		secondary: 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 active:bg-gray-100',
-		danger: 'bg-red-600 text-white hover:bg-red-700 active:bg-red-800',
-		ghost: 'text-gray-500 hover:bg-gray-100 active:bg-gray-200',
+		primary: 'bg-accent text-on-accent',
+		secondary: 'border-[1.5px] border-ink bg-transparent text-ink',
+		danger: 'bg-danger text-white',
+		ghost: 'text-muted hover:bg-soft',
 	}
 	return variants[props.variant]
 })

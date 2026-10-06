@@ -11,6 +11,7 @@ const routes = [
 		path: '/material-requests/new',
 		name: 'MaterialRequestNew',
 		component: () => import('./pages/MaterialRequestNew.vue'),
+		meta: { focus: true },
 	},
 	{
 		path: '/material-requests/:name',
