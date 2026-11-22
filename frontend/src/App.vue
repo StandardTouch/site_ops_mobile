@@ -50,7 +50,11 @@
 
 		<main class="flex-1 overflow-y-auto" :class="focusMode ? '' : 'pb-24'">
 			<div class="mx-auto w-full max-w-md">
-				<router-view />
+				<router-view v-if="session.ready && session.user" />
+				<div v-else-if="session.ready" class="px-6 py-16 text-center">
+					<p class="text-muted">Could not connect.</p>
+					<button type="button" class="mt-4 rounded-lg border border-ink px-5 py-3" @click="session.fetch()">Try again</button>
+				</div>
 			</div>
 		</main>
 
