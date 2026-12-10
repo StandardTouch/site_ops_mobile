@@ -42,8 +42,10 @@
 						<input
 							v-model.number="row.quantity"
 							type="number"
-							min="0.01"
-							step="0.01"
+							min="1"
+							step="1"
+							inputmode="numeric"
+							@keydown="['.', ',', 'e', '-', '+'].includes($event.key) && $event.preventDefault()"
 							:disabled="!canEditItems"
 							class="w-24 rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-50"
 						/>
@@ -55,6 +57,16 @@
 							<option value="" disabled>Unit</option>
 							<option v-for="u in UNIT_OPTIONS" :key="u" :value="u">{{ u }}</option>
 						</select>
+						<label class="text-xs text-gray-600">Rate</label>
+						<input
+							v-model.number="row.rate"
+							type="number"
+							min="0"
+							step="0.01"
+							placeholder="Rate"
+							:disabled="!canEditItems"
+							class="w-24 min-w-0 rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-50"
+						/>
 					</div>
 				</div>
 			</div>
@@ -63,7 +75,7 @@
 				v-if="canEditItems"
 				type="button"
 				class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-gray-300 py-2.5 text-sm font-medium text-gray-500 hover:border-gray-400 hover:text-gray-600"
-				@click="rows.push({ work_description: '', quantity: 1, unit: '' })"
+				@click="rows.push({ work_description: '', quantity: 1, unit: 'M', rate: null, work_date: today() })"
 			>
 				<Icon name="plus" class="h-4 w-4" />
 				Add work item
@@ -114,10 +126,9 @@ import { toast } from '../utils/toast'
 // bench — change here if staging reveals a different fieldname.
 const PROJECT_FIELD = 'project_cost_center'
 
-// Options list for the unit Select field — confirm exact set/spelling
-// against the live doctype on staging; a value loaded from an existing doc
-// that isn't in this list won't show as selected.
-const UNIT_OPTIONS = ['Nos', 'Day', 'Sqft', 'Sqm', 'Kg', 'Ton', 'Cft', 'Rmt', 'Load', 'Bag', 'Ltr', 'Hour']
+// Must match the Select options on Labour Payment Item.unit exactly.
+const UNIT_OPTIONS = ['M', 'F', 'L']
+const today = () => new Date().toLocaleDateString('en-CA')
 
 // Site Manager can only open and update work_items on an existing Draft
 // entry — never create one, so this page is edit-only (name is required).
@@ -152,7 +163,7 @@ const canEditItems = computed(() => {
 const workflowAction = computed(() => (doc.value.name && canEditItems.value ? 'Mark as Details Updated' : null))
 
 const canSave = computed(
-	() => rows.value.length && rows.value.every((r) => r.work_description && r.quantity > 0),
+	() => rows.value.length && rows.value.every((r) => r.work_description && Number.isInteger(r.quantity) && r.quantity > 0 && r.rate > 0),
 )
 
 onMounted(async () => {
@@ -160,11 +171,7 @@ onMounted(async () => {
 		doc.value = await getDoc('Labour Payment Entry', props.name)
 		contractor.value = doc.value.contractor || ''
 		projectCostCenter.value = doc.value[PROJECT_FIELD] || ''
-		rows.value = (doc.value.work_items || []).map((r) => ({
-			work_description: r.work_description,
-			quantity: r.quantity,
-			unit: r.unit,
-		}))
+		rows.value = (doc.value.work_items || []).map((r) => ({ ...r }))
 	} catch (e) {
 		toast.error(e.messages?.[0] || e.message || 'Failed to load labour payment entry')
 	} finally {
@@ -173,12 +180,8 @@ onMounted(async () => {
 })
 
 async function persistWorkItems() {
-	const workItems = rows.value.map((r) => ({
-		work_description: r.work_description,
-		quantity: r.quantity,
-		unit: r.unit,
-	}))
-	doc.value = await saveDoc({ ...doc.value, work_items: workItems })
+	// Send full rows so rate / work_date / name of existing rows survive a save.
+	doc.value = await saveDoc({ ...doc.value, work_items: rows.value })
 }
 
 async function save() {
