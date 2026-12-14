@@ -5,16 +5,28 @@
 
 		<template v-else>
 			<label class="mb-1 block text-xs font-medium text-gray-600">Contractor</label>
-			<select v-model="form.contractor" :class="field + ' mb-4'">
-				<option value="" disabled>Select contractor</option>
-				<option v-for="c in contractors" :key="c.name" :value="c.name">{{ c.supplier_name || c.name }}</option>
-			</select>
+			<CreatableSelect
+				v-model="form.contractor"
+				class="mb-4"
+				:options="contractors"
+				placeholder="Contractor"
+				doctype="Supplier"
+				name-field="supplier_name"
+				:extra-fields="contractorExtraFields"
+				@created="(doc) => contractors.push(doc)"
+			/>
 
 			<label class="mb-1 block text-xs font-medium text-gray-600">Project Cost Center</label>
-			<select v-model="form.project_cost_center" :class="field + ' mb-4'">
-				<option value="" disabled>Select cost center</option>
-				<option v-for="c in costCenters" :key="c.name" :value="c.name">{{ c.name }}</option>
-			</select>
+			<CreatableSelect
+				v-model="form.project_cost_center"
+				class="mb-4"
+				:options="costCenters"
+				placeholder="Project cost center"
+				doctype="Cost Center"
+				name-field="cost_center_name"
+				:extra-fields="costCenterExtraFields"
+				@created="(doc) => costCenters.push(doc)"
+			/>
 
 			<div class="mb-4 flex gap-3">
 				<div class="flex-1">
@@ -86,6 +98,7 @@ import { useRouter } from 'vue-router'
 import PageHeader from '../components/PageHeader.vue'
 import AppButton from '../components/AppButton.vue'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
+import CreatableSelect from '../components/CreatableSelect.vue'
 import Icon from '../components/Icon.vue'
 import { getMyDefaults, getList, insertDoc } from '../utils/frappeApi'
 import { toast } from '../utils/toast'
@@ -107,6 +120,12 @@ const contractors = ref([])
 const costCenters = ref([])
 const form = ref({ contractor: '', project_cost_center: '', work_period_from: '', work_period_to: '', payment_date: today(), remarks: '' })
 const rows = ref([newRow()])
+const rootCostCenter = ref('')
+
+// Same shape Desk needs: a new contractor is a Supplier in the labour group,
+// a new site is a Cost Center under the company's root group.
+const contractorExtraFields = { supplier_group: 'Contractor / Labour', supplier_type: 'Individual' }
+const costCenterExtraFields = computed(() => ({ company: company.value, parent_cost_center: rootCostCenter.value }))
 
 const canSave = computed(
 	() =>
@@ -127,7 +146,7 @@ onMounted(async () => {
 		// Server enforces create permission; this just avoids a dead-end form.
 		if (!session.isSiteManager) return router.replace('/labour-payments')
 		company.value = (await getMyDefaults()).company
-		const [c, cc] = await Promise.all([
+		const [c, cc, root] = await Promise.all([
 			getList('Supplier', {
 				fields: ['name', 'supplier_name'],
 				filters: { supplier_group: 'Contractor / Labour', disabled: 0 },
@@ -140,7 +159,13 @@ onMounted(async () => {
 				order_by: 'name asc',
 				limit_page_length: 200,
 			}),
+			getList('Cost Center', {
+				fields: ['name'],
+				filters: [['company', '=', company.value], ['is_group', '=', 1], ['parent_cost_center', 'in', ['', null]]],
+				limit_page_length: 1,
+			}),
 		])
+		rootCostCenter.value = root?.[0]?.name || ''
 		contractors.value = c
 		costCenters.value = cc
 	} catch (e) {
