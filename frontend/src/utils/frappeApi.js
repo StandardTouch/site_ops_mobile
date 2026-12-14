@@ -28,6 +28,10 @@ export function applyWorkflowAction(doctype, name, action) {
 	return call('frappe.model.workflow.apply_workflow', { doc: { doctype, name }, action })
 }
 
+export function getTransitions(doc) {
+	return call('frappe.model.workflow.get_transitions', { doc })
+}
+
 export function getMyDefaults() {
 	return call('site_ops_mobile.api.get_my_defaults')
 }

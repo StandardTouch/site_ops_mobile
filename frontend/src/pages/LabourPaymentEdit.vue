@@ -94,19 +94,20 @@
 			</AppButton>
 
 			<AppButton
-				v-if="workflowAction"
+				v-for="t in transitions"
+				:key="t.action"
 				block
 				variant="secondary"
 				size="lg"
 				class="mt-2.5"
-				:loading="applyingWorkflow"
-				:disabled="applyingWorkflow || !canSave"
-				@click="runWorkflowAction"
+				:loading="applyingWorkflow === t.action"
+				:disabled="!!applyingWorkflow || !canSave"
+				@click="runWorkflowAction(t.action)"
 			>
-				{{ applyingWorkflow ? 'Please wait…' : workflowAction }}
+				{{ applyingWorkflow === t.action ? 'Please wait…' : t.action }}
 			</AppButton>
-			<p v-if="workflowAction && !canSave" class="mt-1.5 text-center text-xs text-gray-400">
-				Add at least one work item before sending to Finance.
+			<p v-if="transitions.length && !canSave" class="mt-1.5 text-center text-xs text-gray-400">
+				Fill description, whole-number quantity and rate for every item first.
 			</p>
 		</template>
 	</div>
@@ -119,7 +120,8 @@ import AppButton from '../components/AppButton.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
 import Icon from '../components/Icon.vue'
-import { getDoc, saveDoc, applyWorkflowAction } from '../utils/frappeApi'
+import { getDoc, saveDoc, applyWorkflowAction, getTransitions } from '../utils/frappeApi'
+import { useSessionStore } from '../stores/session'
 import { toast } from '../utils/toast'
 
 // Fieldname on the live doctype is documented but unconfirmed on this local
@@ -137,30 +139,19 @@ const props = defineProps({ name: { type: String, required: true } })
 const doc = ref({})
 const loading = ref(true)
 const saving = ref(false)
-const applyingWorkflow = ref(false)
+const applyingWorkflow = ref('')
+const transitions = ref([])
+const session = useSessionStore()
 const contractor = ref('')
 const projectCostCenter = ref('')
 const rows = ref([])
 
-// docstatus is a core Frappe field, guaranteed to exist regardless of the
-// real workflow field name — a submitted doc (docstatus 1) is never
-// editable. Within an unsubmitted doc, only block editing when
-// workflow_state is explicitly a known non-Draft value; if that field name
-// turns out to differ from our guess (unconfirmed on production), this
-// still lets the Site Manager fill work_items instead of silently locking
-// the whole form.
+// Only Site Managers edit on mobile (server enforces the workflow roles too).
+// Editable states mirror the workflow: Draft and Rejected, both unsubmitted.
 const canEditItems = computed(() => {
-	if (doc.value.docstatus !== 0) return false
-	const state = doc.value.workflow_state
-	return !state || state === 'Draft'
+	if (!session.isSiteManager || doc.value.docstatus !== 0) return false
+	return ['Draft', 'Rejected'].includes(doc.value.workflow_state)
 })
-
-// Tied to the same resilient signal as canEditItems, not a literal
-// workflow_state check — if the real state field name differs from our
-// guess, this still offers the action (and a real server error surfaces via
-// toast if the action string is wrong) instead of the button silently never
-// appearing at all.
-const workflowAction = computed(() => (doc.value.name && canEditItems.value ? 'Mark as Details Updated' : null))
 
 const canSave = computed(
 	() => rows.value.length && rows.value.every((r) => r.work_description && Number.isInteger(r.quantity) && r.quantity > 0 && r.rate > 0),
@@ -172,12 +163,20 @@ onMounted(async () => {
 		contractor.value = doc.value.contractor || ''
 		projectCostCenter.value = doc.value[PROJECT_FIELD] || ''
 		rows.value = (doc.value.work_items || []).map((r) => ({ ...r }))
+		await loadTransitions()
 	} catch (e) {
 		toast.error(e.messages?.[0] || e.message || 'Failed to load labour payment entry')
 	} finally {
 		loading.value = false
 	}
 })
+
+async function loadTransitions() {
+	// Server returns only the actions the current user's roles may run.
+	const list = canEditItems.value ? await getTransitions(doc.value).catch(() => []) : []
+	// A user with several allowed roles gets the same action once per role.
+	transitions.value = list.filter((t, i) => list.findIndex((x) => x.action === t.action) === i)
+}
 
 async function persistWorkItems() {
 	// Send full rows so rate / work_date / name of existing rows survive a save.
@@ -196,21 +195,20 @@ async function save() {
 	}
 }
 
-async function runWorkflowAction() {
-	if (!workflowAction.value || !canSave.value) return
-	applyingWorkflow.value = true
+async function runWorkflowAction(action) {
+	if (!canSave.value) return
+	applyingWorkflow.value = action
 	try {
-		// Always persist whatever's currently in the form first — otherwise a
-		// transition fired without hitting Save first would advance the doc
-		// with stale (possibly empty) work_items still in the database.
+		// Persist the form first so the transition never advances stale work_items.
 		await persistWorkItems()
-		await applyWorkflowAction('Labour Payment Entry', doc.value.name, workflowAction.value)
+		await applyWorkflowAction('Labour Payment Entry', doc.value.name, action)
 		doc.value = await getDoc('Labour Payment Entry', doc.value.name)
+		await loadTransitions()
 		toast.success(`Marked as ${doc.value.workflow_state}`)
 	} catch (e) {
 		toast.error(e.messages?.[0] || e.message || 'Failed to update status.')
 	} finally {
-		applyingWorkflow.value = false
+		applyingWorkflow.value = ''
 	}
 }
 </script>
