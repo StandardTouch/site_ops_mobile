@@ -1,6 +1,13 @@
 <template>
 	<div class="px-6 pb-6 pt-6">
 		<PageHeader title="Labour Payments" />
+		<router-link
+			v-if="session.isSiteManager"
+			to="/labour-payments/new"
+			class="mb-4 flex w-full items-center justify-center rounded-lg bg-accent py-2.5 text-sm font-semibold text-on-accent"
+		>
+			+ New labour payment
+		</router-link>
 
 		<LoadingSpinner v-if="loading" />
 		<EmptyState

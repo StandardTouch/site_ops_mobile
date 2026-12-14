@@ -73,6 +73,11 @@ const routes = [
 		component: () => import('./pages/LabourPaymentList.vue'),
 	},
 	{
+		path: '/labour-payments/new',
+		name: 'LabourPaymentNew',
+		component: () => import('./pages/LabourPaymentNew.vue'),
+	},
+	{
 		path: '/labour-payments/:name',
 		name: 'LabourPaymentEdit',
 		component: () => import('./pages/LabourPaymentEdit.vue'),
