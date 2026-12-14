@@ -16,6 +16,17 @@
 				<option v-for="c in costCenters" :key="c.name" :value="c.name">{{ c.name }}</option>
 			</select>
 
+			<div class="mb-4 flex gap-3">
+				<div class="flex-1">
+					<label class="mb-1 block text-xs font-medium text-gray-600">Work Period From</label>
+					<input v-model="form.work_period_from" type="date" :max="form.work_period_to || undefined" :class="field" />
+				</div>
+				<div class="flex-1">
+					<label class="mb-1 block text-xs font-medium text-gray-600">Work Period To</label>
+					<input v-model="form.work_period_to" type="date" :min="form.work_period_from || undefined" :class="field" />
+				</div>
+			</div>
+
 			<label class="mb-1 block text-xs font-medium text-gray-600">Payment Date</label>
 			<input v-model="form.payment_date" type="date" :class="field + ' mb-4'" />
 
@@ -30,6 +41,10 @@
 					</button>
 				</div>
 				<input v-model="row.work_description" type="text" placeholder="Work description" :class="field + ' mb-2'" />
+				<div class="mb-2 flex items-center gap-2">
+					<label class="text-xs text-gray-600">Date</label>
+					<input v-model="row.work_date" type="date" :class="field" />
+				</div>
 				<div class="flex items-center gap-2">
 					<label class="text-xs text-gray-600">Qty</label>
 					<input
@@ -90,17 +105,20 @@ const saving = ref(false)
 const company = ref('')
 const contractors = ref([])
 const costCenters = ref([])
-const form = ref({ contractor: '', project_cost_center: '', payment_date: today(), remarks: '' })
+const form = ref({ contractor: '', project_cost_center: '', work_period_from: '', work_period_to: '', payment_date: today(), remarks: '' })
 const rows = ref([newRow()])
 
 const canSave = computed(
 	() =>
 		form.value.contractor &&
 		form.value.project_cost_center &&
+		form.value.work_period_from &&
+		form.value.work_period_to &&
+		form.value.work_period_from <= form.value.work_period_to &&
 		form.value.payment_date &&
 		form.value.remarks.trim() &&
 		rows.value.length &&
-		rows.value.every((r) => r.work_description && Number.isInteger(r.quantity) && r.quantity > 0 && r.rate > 0),
+		rows.value.every((r) => r.work_description && r.work_date && Number.isInteger(r.quantity) && r.quantity > 0 && r.rate > 0),
 )
 
 onMounted(async () => {

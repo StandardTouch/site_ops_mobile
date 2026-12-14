@@ -37,6 +37,15 @@
 						:disabled="!canEditItems"
 						class="mb-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-50"
 					/>
+					<div class="mb-2 flex items-center gap-2">
+						<label class="text-xs text-gray-600">Date</label>
+						<input
+							v-model="row.work_date"
+							type="date"
+							:disabled="!canEditItems"
+							class="w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-50"
+						/>
+					</div>
 					<div class="flex items-center gap-2">
 						<label class="text-xs text-gray-600">Qty</label>
 						<input
@@ -154,7 +163,7 @@ const canEditItems = computed(() => {
 })
 
 const canSave = computed(
-	() => rows.value.length && rows.value.every((r) => r.work_description && Number.isInteger(r.quantity) && r.quantity > 0 && r.rate > 0),
+	() => rows.value.length && rows.value.every((r) => r.work_description && r.work_date && Number.isInteger(r.quantity) && r.quantity > 0 && r.rate > 0),
 )
 
 onMounted(async () => {
