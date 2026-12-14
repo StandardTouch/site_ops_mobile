@@ -32,6 +32,10 @@ export function getTransitions(doc) {
 	return call('frappe.model.workflow.get_transitions', { doc })
 }
 
+export function canEditWorkflowDoc(doctype, name) {
+	return call('site_ops_mobile.api.can_edit_workflow_doc', { doctype, name })
+}
+
 export function getMyDefaults() {
 	return call('site_ops_mobile.api.get_my_defaults')
 }

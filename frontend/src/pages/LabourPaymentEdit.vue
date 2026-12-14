@@ -129,7 +129,7 @@ import AppButton from '../components/AppButton.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
 import Icon from '../components/Icon.vue'
-import { getDoc, saveDoc, applyWorkflowAction, getTransitions } from '../utils/frappeApi'
+import { getDoc, saveDoc, applyWorkflowAction, getTransitions, canEditWorkflowDoc } from '../utils/frappeApi'
 import { useSessionStore } from '../stores/session'
 import { toast } from '../utils/toast'
 
@@ -155,12 +155,11 @@ const contractor = ref('')
 const projectCostCenter = ref('')
 const rows = ref([])
 
-// Only Site Managers edit on mobile (server enforces the workflow roles too).
-// Editable states mirror the workflow: Draft and Rejected, both unsubmitted.
-const canEditItems = computed(() => {
-	if (!session.isSiteManager || doc.value.docstatus !== 0) return false
-	return ['Draft', 'Rejected'].includes(doc.value.workflow_state)
-})
+// Site Managers only. Which states allow editing comes from the workflow
+// (state's allow_edit roles), asked of the server so mobile matches Desk.
+const SITE_ROLES = ['SRC Site Manager', 'SRC Site Engineer']
+const editable = ref(false)
+const canEditItems = computed(() => session.isSiteManager && editable.value)
 
 const canSave = computed(
 	() => rows.value.length && rows.value.every((r) => r.work_description && r.work_date && Number.isInteger(r.quantity) && r.quantity > 0 && r.rate > 0),
@@ -181,10 +180,14 @@ onMounted(async () => {
 })
 
 async function loadTransitions() {
+	editable.value = await canEditWorkflowDoc('Labour Payment Entry', doc.value.name).catch(() => false)
 	// Server returns only the actions the current user's roles may run.
 	const list = canEditItems.value ? await getTransitions(doc.value).catch(() => []) : []
 	// A user with several allowed roles gets the same action once per role.
-	transitions.value = list.filter((t, i) => list.findIndex((x) => x.action === t.action) === i)
+	// Finance approvals (Approve & Submit / Reject) stay in Desk, not this screen.
+	transitions.value = list.filter(
+		(t, i) => SITE_ROLES.includes(t.allowed) && list.findIndex((x) => x.action === t.action) === i,
+	)
 }
 
 async function persistWorkItems() {
